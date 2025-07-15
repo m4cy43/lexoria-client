@@ -15,12 +15,20 @@ const Header = () => {
             className="h-8 w-auto sm:h-10"
             src="/logo.svg"
             alt="Lexoria Logo"
-            width={216}
-            height={48}
+            width={131}
+            height={40}
           />
         </Link>
       </div>
-      <div>Some text</div>
+      <div>
+        <nav>
+          <ul className="flex flex-row gap-x-10">
+            <li className="nav-link">
+              <Link href="/manual">Manual</Link>
+            </li>
+          </ul>
+        </nav>
+      </div>
     </header>
   );
 };
