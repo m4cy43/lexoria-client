@@ -89,7 +89,6 @@ export default function LibraryDataTable({ data }: LibraryDataTableProps) {
                   genre: 'Genre',
                   target_audience: 'Audience',
                   pages: 'Pages',
-                  // availability: 'Availability',
                 };
                 return (
                   <DropdownMenuCheckboxItem
@@ -105,7 +104,7 @@ export default function LibraryDataTable({ data }: LibraryDataTableProps) {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="border">
+      <div className="border min-h-[699px] bg-white">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -151,6 +150,7 @@ export default function LibraryDataTable({ data }: LibraryDataTableProps) {
         <div className="space-x-2">
           <Button
             variant="outline"
+            className="cursor-pointer"
             size="sm"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
@@ -160,6 +160,7 @@ export default function LibraryDataTable({ data }: LibraryDataTableProps) {
           <Button
             variant="outline"
             size="sm"
+            className="cursor-pointer"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >

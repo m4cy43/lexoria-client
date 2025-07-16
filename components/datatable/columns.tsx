@@ -2,9 +2,10 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
 
 export type Book = {
-  // id: string;
+  id: string;
   title: string;
   original_title: string | null;
   author: string;
@@ -32,13 +33,15 @@ export const columns: ColumnDef<Book>[] = [
     accessorKey: 'title',
     header: 'Title',
     cell: ({ row }) => (
-      <div className="max-w-[200px]">
-        <div className="font-medium">{row.getValue('title')}</div>
-        {row.original.original_title !== row.getValue('title') && (
-          <div className="text-sm text-muted-foreground">
-            {row.original.original_title}
-          </div>
-        )}
+      <div className="w-[200px] lg:max-w-[200px] text-balance lg:text-nowrap">
+        <Link href={`/book/${row.original.id}`}>
+          <div className="font-medium">{row.getValue('title')}</div>
+          {row.original.original_title !== row.getValue('title') && (
+            <div className="text-sm text-muted-foreground ">
+              {row.original.original_title}
+            </div>
+          )}
+        </Link>
       </div>
     ),
   },
@@ -76,8 +79,12 @@ export const columns: ColumnDef<Book>[] = [
     header: 'Genre',
     cell: ({ row }) => (
       <div>
-        <Badge variant="outline">{row.getValue('genre')}</Badge>
-        <div className="text-sm text-muted-foreground mt-1">{row.original.subgenre}</div>
+        <Badge variant="outline" className="text-[1em]">
+          {row.getValue('genre')}
+        </Badge>
+        <div className="text-[0.95em] text-muted-foreground mt-1">
+          {row.original.subgenre}
+        </div>
       </div>
     ),
   },
@@ -85,33 +92,14 @@ export const columns: ColumnDef<Book>[] = [
     accessorKey: 'target_audience',
     header: 'Audience',
     cell: ({ row }) => (
-      <Badge variant="secondary">{row.getValue('target_audience')}</Badge>
+      <Badge variant="secondary" className="text-[1em]">
+        {row.getValue('target_audience')}
+      </Badge>
     ),
   },
   {
     accessorKey: 'pages',
-    header: 'Стор.',
+    header: 'Pages',
     cell: ({ row }) => <div>{row.getValue('pages')}</div>,
   },
-  // {
-  //   accessorKey: 'availability',
-  //   header: 'Availability',
-  //   cell: ({ row }) => {
-  //     const availability = row.getValue('availability') as string;
-  //     const variant =
-  //       availability === 'в наявності'
-  //         ? 'default'
-  //         : availability === 'на руках'
-  //         ? 'destructive'
-  //         : 'secondary';
-  //     return (
-  //       <div>
-  //         <Badge variant={variant}>{availability}</Badge>
-  //         <div className="text-sm text-muted-foreground mt-1">
-  //           {row.original.copies} прим.
-  //         </div>
-  //       </div>
-  //     );
-  //   },
-  // },
 ];
