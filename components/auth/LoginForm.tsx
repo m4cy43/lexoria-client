@@ -4,7 +4,11 @@ import { Input } from '@/components/ui/input';
 import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from 'lucide-react';
 import { useState } from 'react';
 import clsx from 'clsx';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
+import { useLoginMutation } from '@/redux/api/authApi';
+import { useDispatch } from 'react-redux';
+import { setToken } from '@/redux/slices/authSlice';
+import { redirect } from 'next/navigation';
 
 export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -18,7 +22,10 @@ export default function LoginForm() {
     setShowPassword(!showPassword);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [login, { isLoading }] = useLoginMutation();
+  const dispatch = useDispatch();
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const newErrors: typeof errors = {};
@@ -29,13 +36,18 @@ export default function LoginForm() {
 
     if (Object.keys(newErrors).length === 0) {
       console.log('Form submitted:', { email, password });
-      // TODO: Dispatch login action here
 
-      toast.success('Successfuly logged in.', { autoClose: 2000, pauseOnHover: false });
+      try {
+        const result = await login({ email, password }).unwrap();
+        dispatch(setToken(result.token));
+        toast.success('Successfuly logged in.');
+        // TODO: too fast - create chain
+        // redirect('/');
+      } catch (err) {
+        // err: any
+        toast.error('Invalid email or password');
+      }
     }
-
-    // if account doesn't exist
-    // toast.error('The account does not exist.');
   };
 
   return (
@@ -97,7 +109,7 @@ export default function LoginForm() {
       </div>
 
       <Button type="submit" className="w-1/2 cursor-pointer text-xl h-10">
-        Log In
+        {isLoading ? 'Logging in...' : 'Log In'}
       </Button>
     </form>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { ToastContainer } from 'react-toastify';
+import { Toaster } from '@/components/ui/sonner';
+import { ReduxProvider } from './providers';
 
 export const metadata: Metadata = {
   title: 'Lexoria | Library management and book search system',
@@ -30,9 +31,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="flex h-full flex-col">{children}</body>
-      <ToastContainer />
-    </html>
+    <ReduxProvider>
+      <html lang="en">
+        <body className="flex h-full flex-col">
+          {children}
+          <Toaster />
+        </body>
+      </html>
+    </ReduxProvider>
   );
 }

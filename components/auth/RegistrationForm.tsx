@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { EyeIcon, EyeOffIcon, LockIcon, MailIcon, UserIcon } from 'lucide-react';
 import { useState } from 'react';
 import clsx from 'clsx';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 
 export default function RegistrationForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -44,7 +44,7 @@ export default function RegistrationForm() {
       console.log('Form submitted:', { fullName, email, password });
       // TODO: Dispatch registration action here
 
-      toast.success('Successfully registered!', { autoClose: 2000, pauseOnHover: false });
+      toast.success('Successfully registered!');
     }
   };
 
