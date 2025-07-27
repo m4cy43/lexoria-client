@@ -104,7 +104,7 @@ export default function LibraryDataTable({ data }: LibraryDataTableProps) {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="border min-h-[699px] bg-white">
+      <div className="border min-h-[699px] bg-white overflow-hidden">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

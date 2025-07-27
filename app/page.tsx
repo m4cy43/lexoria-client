@@ -1,4 +1,6 @@
 import { Book } from '@/components/datatable/columns';
+import Footer from '@/components/Footer';
+import Header from '@/components/Header';
 import LibraryDataTable from '@/components/datatable/data-table';
 import mockData from '@/utils/library_books_data.json';
 
@@ -13,8 +15,12 @@ export default async function Home() {
   const data = await getData();
 
   return (
-    <div className="overflow-hidden">
-      <LibraryDataTable data={data} />
-    </div>
+    <>
+      <Header />
+      <main className="flex-1 p-5">
+        <LibraryDataTable data={data} />
+      </main>
+      <Footer />
+    </>
   );
 }
