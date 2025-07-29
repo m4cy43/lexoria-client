@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
-import { ReduxProvider } from './providers';
+import { StoreProvider } from '@/components/providers/StoreProvider';
 
 export const metadata: Metadata = {
   title: 'Lexoria | Library management and book search system',
@@ -31,13 +31,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ReduxProvider>
-      <html lang="en">
-        <body className="flex h-full flex-col">
+    <html lang="en">
+      <body className="flex h-full flex-col">
+        <StoreProvider>
           {children}
           <Toaster />
-        </body>
-      </html>
-    </ReduxProvider>
+        </StoreProvider>
+      </body>
+    </html>
   );
 }

@@ -5,17 +5,14 @@ import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from 'lucide-react';
 import { useState } from 'react';
 import clsx from 'clsx';
 import { toast } from 'sonner';
-import { useLoginMutation } from '@/redux/api/authApi';
-import { useDispatch } from 'react-redux';
-import { setToken } from '@/redux/slices/authSlice';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { useLoginMutation } from '@/lib/api/authApi';
 
 export default function LoginForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
   const togglePasswordVisibility = () => {
@@ -23,7 +20,6 @@ export default function LoginForm() {
   };
 
   const [login, { isLoading }] = useLoginMutation();
-  const dispatch = useDispatch();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,11 +34,9 @@ export default function LoginForm() {
       console.log('Form submitted:', { email, password });
 
       try {
-        const result = await login({ email, password }).unwrap();
-        dispatch(setToken(result.token));
+        await login({ email, password }).unwrap();
         toast.success('Successfuly logged in.');
-        // TODO: too fast - create chain
-        // redirect('/');
+        router.push('/');
       } catch (err) {
         // err: any
         toast.error('Invalid email or password');
