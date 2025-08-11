@@ -20,6 +20,16 @@ interface RegisterResponse {
   accessToken: string;
 }
 
+interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+
+interface GetCurrentUserResponse {
+  user: User;
+}
+
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     login: builder.mutation<LoginResponse, LoginRequest>({
@@ -38,13 +48,15 @@ export const authApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Auth', 'User'],
     }),
-    // getCurrentUser: builder.mutation<GetUserResponse, GetUserRequest>({
-    //   query: () => ({
-    //     url: 'auth/me',
-    //     method: 'GET',
-    //   }),
-    // }),
+    getCurrentUser: builder.query<GetCurrentUserResponse, void>({
+      query: () => ({
+        url: 'auth/me',
+        method: 'GET',
+      }),
+      providesTags: ['Auth', 'User'],
+    }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation } = authApi;
+export const { useLoginMutation, useRegisterMutation, useGetCurrentUserQuery } =
+  authApi;

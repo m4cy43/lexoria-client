@@ -1,16 +1,20 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query';
+import type {
+  BaseQueryFn,
+  FetchArgs,
+  FetchBaseQueryError,
+} from '@reduxjs/toolkit/query';
+
+const redirectToSignIn = () => {
+  window.location.href = 'http://localhost:3000/sign-in';
+};
 
 const baseQuery = fetchBaseQuery({
-  // baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
-  baseUrl: 'https://29887282240b.ngrok-free.app',
-  credentials: 'include',
+  baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001',
+  credentials: 'include', // Cookie-based auth
   prepareHeaders: (headers, { getState }) => {
-    // Add auth token if needed
-    // const token = (getState() as RootState).auth.token
-    // if (token) {
-    //   headers.set('authorization', `Bearer ${token}`)
-    // }
+    // Add any additional headers if needed
+    headers.set('Content-Type', 'application/json');
     return headers;
   },
 });
@@ -20,13 +24,34 @@ const baseQueryWithReauth: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  const result = await baseQuery(args, api, extraOptions);
+  let result = await baseQuery(args, api, extraOptions);
 
-  // Handle token refresh logic here if needed
+  // If we get 401, try to refresh
   if (result.error && result.error.status === 401) {
-    // Try to refresh token
-    // const refreshResult = await baseQuery('/auth/refresh', api, extraOptions)
-    // Handle refresh logic...
+    // Try to refresh the token
+    const refreshResult = await baseQuery(
+      {
+        url: '/auth/refresh',
+        method: 'POST',
+      },
+      api,
+      extraOptions
+    );
+
+    if (refreshResult.data) {
+      // Retry the original request
+      result = await baseQuery(args, api, extraOptions);
+    } else {
+      // Redirect to sign-in page
+      redirectToSignIn();
+
+      return {
+        error: {
+          status: 401,
+          data: { message: 'Authentication failed. Please sign in again.' },
+        },
+      };
+    }
   }
 
   return result;
