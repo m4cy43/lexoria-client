@@ -1,7 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-const Header = () => {
+type HeaderProps = {
+  isProfile?: boolean;
+};
+
+const Header = ({ isProfile }: HeaderProps) => {
   return (
     <header className="p-4 flex flex-col sm:flex-row gap-y-3.5 sm:gap-y-0 items-center justify-between bg-(--p2-gray-900) text-white">
       <div>
@@ -26,6 +30,16 @@ const Header = () => {
             <li className="nav-link">
               <Link href="/manual">Manual</Link>
             </li>
+
+            {isProfile ? (
+              <li className="nav-link">
+                <Link href="/">Books</Link>
+              </li>
+            ) : (
+              <li className="nav-link">
+                <Link href="/profile">Profile</Link>
+              </li>
+            )}
           </ul>
         </nav>
       </div>

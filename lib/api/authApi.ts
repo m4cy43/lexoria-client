@@ -41,7 +41,19 @@ export const authApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Auth', 'User'],
     }),
+    logout: builder.query<void, void>({
+      query: () => ({
+        url: 'auth/logout',
+        method: 'POST',
+      }),
+      providesTags: ['Auth'],
+    }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useGetCurrentUserQuery } = authApi;
+export const {
+  useLoginMutation,
+  useRegisterMutation,
+  useGetCurrentUserQuery,
+  useLogoutQuery,
+} = authApi;

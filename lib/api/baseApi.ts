@@ -6,11 +6,12 @@ const redirectToSignIn = () => {
 };
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001',
+  // baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001',
+  baseUrl: 'https://838b71fcc394.ngrok-free.app',
   credentials: 'include', // Cookie-based auth
   prepareHeaders: (headers, { getState }) => {
-    // Add any additional headers if needed
     headers.set('Content-Type', 'application/json');
+    headers.set('ngrok-skip-browser-warning', 'true');
     return headers;
   },
 });
