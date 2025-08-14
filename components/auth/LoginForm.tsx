@@ -31,12 +31,10 @@ export default function LoginForm() {
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length === 0) {
-      console.log('Form submitted:', { email, password });
-
       try {
         await login({ email, password }).unwrap();
         toast.success('Successfuly logged in.');
-        router.push('/');
+        // router.push('/');
       } catch (err) {
         // err: any
         toast.error('Invalid email or password');

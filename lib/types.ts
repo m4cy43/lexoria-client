@@ -1,0 +1,27 @@
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  accessToken: string;
+}
+
+export interface RegisterRequest {
+  name: string;
+  email: string;
+  password: string;
+  passwordConfirm: string;
+}
+
+export interface RegisterResponse {
+  accessToken: string;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  iconUrl: null;
+  roles: string[];
+}

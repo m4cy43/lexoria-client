@@ -3,7 +3,7 @@ import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolk
 
 const baseQuery = fetchBaseQuery({
   // baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
-  baseUrl: 'https://29887282240b.ngrok-free.app',
+  baseUrl: 'https://188cb6133233.ngrok-free.app',
   credentials: 'include',
   prepareHeaders: (headers, { getState }) => {
     // Add auth token if needed
@@ -20,13 +20,19 @@ const baseQueryWithReauth: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  const result = await baseQuery(args, api, extraOptions);
+  let result = await baseQuery(args, api, extraOptions);
 
-  // Handle token refresh logic here if needed
+  // token refresh
   if (result.error && result.error.status === 401) {
-    // Try to refresh token
-    // const refreshResult = await baseQuery('/auth/refresh', api, extraOptions)
-    // Handle refresh logic...
+    const refreshResult = await baseQuery('/auth/refresh', api, extraOptions);
+
+    if (refreshResult.data) {
+      result = await baseQuery(args, api, extraOptions);
+    } else {
+      // logout
+      console.log('can`t refresh token | logout');
+      //  await baseQuery("/auth/logout", api, extraOptions);
+    }
   }
 
   return result;

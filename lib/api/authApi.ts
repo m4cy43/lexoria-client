@@ -1,24 +1,11 @@
 import { baseApi } from './baseApi';
-
-interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-interface LoginResponse {
-  accessToken: string;
-}
-
-interface RegisterRequest {
-  name: string;
-  email: string;
-  password: string;
-  passwordConfirm: string;
-}
-
-interface RegisterResponse {
-  accessToken: string;
-}
+import type {
+  LoginRequest,
+  LoginResponse,
+  User,
+  RegisterResponse,
+  RegisterRequest,
+} from '@/lib/types';
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -38,13 +25,26 @@ export const authApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Auth', 'User'],
     }),
-    // getCurrentUser: builder.mutation<GetUserResponse, GetUserRequest>({
-    //   query: () => ({
-    //     url: 'auth/me',
-    //     method: 'GET',
-    //   }),
-    // }),
+    getCurrentUser: builder.mutation<User, void>({
+      query: () => ({
+        url: 'auth/me',
+        method: 'GET',
+      }),
+    }),
+    // or <{ success: boolean }, void>
+    logout: builder.mutation<void, void>({
+      query: () => ({
+        url: 'auth/logout',
+        method: 'POST',
+      }),
+      invalidatesTags: ['Auth', 'User'],
+    }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation } = authApi;
+export const {
+  useLoginMutation,
+  useRegisterMutation,
+  useGetCurrentUserMutation,
+  useLogoutMutation,
+} = authApi;
