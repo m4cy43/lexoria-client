@@ -16,8 +16,12 @@ const ErrorPage: React.FC<ErrorPageProps> = ({ error }) => {
             <FaExclamationCircle className="text-8xl text-yellow-400" />
           </div>
           <div className="text-center">
-            <h1 className="mt-4 mb-2 text-3xl font-bold">Something went wrong</h1>
-            <p className="mb-10 text-xl text-gray-500">Error: {error?.message}</p>
+            <h1 className="mt-4 mb-2 text-3xl font-bold">
+              Something went wrong
+            </h1>
+            <p className="mb-10 text-xl text-gray-500">
+              Error: {error?.message}
+            </p>
             <Link
               href="/"
               className="rounded bg-blue-700 px-6 py-4 font-bold text-white hover:bg-blue-800"

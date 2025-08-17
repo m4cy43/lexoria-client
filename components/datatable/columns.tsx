@@ -1,8 +1,9 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+
+import { Badge } from '@/components/ui/badge';
 
 export type Book = {
   id: string;
@@ -33,11 +34,11 @@ export const columns: ColumnDef<Book>[] = [
     accessorKey: 'title',
     header: 'Title',
     cell: ({ row }) => (
-      <div className="w-[200px] lg:max-w-[200px] text-balance lg:text-nowrap">
+      <div className="w-[200px] text-balance lg:max-w-[200px] lg:text-nowrap">
         <Link href={`/book/${row.original.id}`}>
           <div className="font-medium">{row.getValue('title')}</div>
           {row.original.original_title !== row.getValue('title') && (
-            <div className="text-sm text-muted-foreground ">
+            <div className="text-muted-foreground text-sm">
               {row.original.original_title}
             </div>
           )}
@@ -52,7 +53,9 @@ export const columns: ColumnDef<Book>[] = [
       <div>
         <div>{row.getValue('author')}</div>
         {row.original.co_authors && (
-          <div className="text-sm text-muted-foreground">{row.original.co_authors}</div>
+          <div className="text-muted-foreground text-sm">
+            {row.original.co_authors}
+          </div>
         )}
       </div>
     ),
@@ -68,7 +71,7 @@ export const columns: ColumnDef<Book>[] = [
     cell: ({ row }) => (
       <div>
         <div>{row.getValue('publisher')}</div>
-        <div className="text-sm text-muted-foreground">
+        <div className="text-muted-foreground text-sm">
           {row.original.place_of_publication}
         </div>
       </div>
@@ -82,7 +85,7 @@ export const columns: ColumnDef<Book>[] = [
         <Badge variant="outline" className="text-[1em]">
           {row.getValue('genre')}
         </Badge>
-        <div className="text-[0.95em] text-muted-foreground mt-1">
+        <div className="text-muted-foreground mt-1 text-[0.95em]">
           {row.original.subgenre}
         </div>
       </div>

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
-import './globals.css';
-import { Toaster } from '@/components/ui/sonner';
+
 import { StoreProvider } from '@/components/providers/StoreProvider';
+import { Toaster } from '@/components/ui/sonner';
+
+import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Lexoria | Library management and book search system',

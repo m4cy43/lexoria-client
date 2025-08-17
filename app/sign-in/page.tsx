@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import LoginForm from '@/components/auth/LoginForm';
 import Link from 'next/link';
+
+import LoginForm from '@/components/auth/LoginForm';
 
 export const metadata: Metadata = {
   title: '🔐 Sign In – Lexoria | Library management and book search system',
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <div className="flex flex-col h-screen justify-center items-center">
+    <div className="flex h-screen flex-col items-center justify-center">
       <div className="mb-6">
         <Image
           className="h-10 w-auto sm:h-12"
