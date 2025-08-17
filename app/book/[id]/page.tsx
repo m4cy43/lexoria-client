@@ -1,7 +1,8 @@
 import Image from 'next/image';
 import { MdMenuBook } from 'react-icons/md';
 
-import BookInfoRow from '@/components/BookInfoRow';
+import BookDescription from '@/components/book/BookDescription';
+import BookInfoRow from '@/components/book/BookInfoRow';
 import { Badge } from '@/components/ui/badge';
 import mockData from '@/utils/library_books_data.json';
 
@@ -11,6 +12,7 @@ interface BookPageProps {
 
 const BookPage = async ({ params }: BookPageProps) => {
   const { id } = await params;
+  // const bookData = mockData.books.find((book) => book.id === id);
   const bookData = mockData.books.find((book) => book.id === id);
 
   return (
@@ -68,7 +70,7 @@ const BookPage = async ({ params }: BookPageProps) => {
             {/* Rating, publication_date, isbn, keywords */}
           </div>
 
-          <div className="text-[1.1em]">{bookData?.description}</div>
+          <BookDescription description={bookData?.description} />
         </div>
       </div>
 

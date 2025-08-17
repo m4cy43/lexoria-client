@@ -9,7 +9,7 @@ type HeaderProps = {
   isBookPage?: boolean;
 };
 
-const Header = ({ isProfile, isManual, isBookPage }: HeaderProps) => {
+const Header: React.FC<HeaderProps> = ({ isProfile, isManual, isBookPage }) => {
   let links: { href: string; label: string }[] = [];
 
   if (isManual) {

@@ -156,3 +156,13 @@ html {
 #logout-btn:hover {
   color: var(--p1-tan);
 }
+
+#search-btn {
+  color: #fff;
+  background-color: rgb(14, 95, 124);
+}
+
+#search-btn:hover {
+  background-color: var(--p1-tan);
+  color: black;
+}

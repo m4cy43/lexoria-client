@@ -4,105 +4,65 @@ import { ColumnDef } from '@tanstack/react-table';
 import Link from 'next/link';
 
 import { Badge } from '@/components/ui/badge';
-
-export type Book = {
-  id: string;
-  title: string;
-  original_title: string | null;
-  author: string;
-  co_authors: string | null;
-  publisher: string;
-  year: number;
-  place_of_publication: string;
-  original_language: string;
-  translation_language: string | null;
-  genre: string;
-  subgenre: string | null;
-  thematic_category: string;
-  keywords: Array<string> | null;
-  target_audience: string;
-  pages: number;
-  condition: string; // not shown
-  description: string | null;
-  edition: string;
-  availability: string;
-  copies: number;
-};
+import type { Book } from '@/lib/types';
 
 export const columns: ColumnDef<Book>[] = [
   {
     accessorKey: 'title',
     header: 'Title',
     cell: ({ row }) => (
-      <div className="w-[200px] text-balance lg:max-w-[200px] lg:text-nowrap">
+      <div className="w-[300px] text-balance lg:w-[460px]">
         <Link href={`/book/${row.original.id}`}>
           <div className="font-medium">{row.getValue('title')}</div>
-          {row.original.original_title !== row.getValue('title') && (
-            <div className="text-muted-foreground text-sm">
-              {row.original.original_title}
-            </div>
-          )}
+          {row.original.title !== row.getValue('title')}
         </Link>
       </div>
     ),
   },
   {
-    accessorKey: 'author',
+    accessorFn: (row) => row.authors.map((a) => a.name).join(', '),
+    id: 'authors',
     header: 'Author',
-    cell: ({ row }) => (
-      <div>
-        <div>{row.getValue('author')}</div>
-        {row.original.co_authors && (
-          <div className="text-muted-foreground text-sm">
-            {row.original.co_authors}
-          </div>
-        )}
-      </div>
-    ),
   },
+  // {
+  //   accessorKey: 'authors',
+  //   header: 'Author',
+  //   cell: ({ row }) => (
+  //     <div>
+  //       <div>{row.getValue('authors')}</div>
+  //       {row.original.authors[0].name}
+  //       {/* add other authors */}
+  //     </div>
+  //   ),
+  // },
   {
-    accessorKey: 'year',
+    accessorKey: 'publishedDate',
     header: 'Year',
-    cell: ({ row }) => <div>{row.getValue('year')}</div>,
-  },
-  {
-    accessorKey: 'publisher',
-    header: 'Publisher',
     cell: ({ row }) => (
-      <div>
-        <div>{row.getValue('publisher')}</div>
-        <div className="text-muted-foreground text-sm">
-          {row.original.place_of_publication}
-        </div>
-      </div>
+      <div>{new Date(row.getValue('publishedDate')).getFullYear()}</div>
     ),
+    // publishedDate // year
   },
+
   {
-    accessorKey: 'genre',
+    accessorFn: (row) => row.categories.map((c) => c.name).join(', '),
+    id: 'categories',
     header: 'Genre',
-    cell: ({ row }) => (
-      <div>
-        <Badge variant="outline" className="text-[1em]">
-          {row.getValue('genre')}
-        </Badge>
-        <div className="text-muted-foreground mt-1 text-[0.95em]">
-          {row.original.subgenre}
-        </div>
-      </div>
-    ),
   },
-  {
-    accessorKey: 'target_audience',
-    header: 'Audience',
-    cell: ({ row }) => (
-      <Badge variant="secondary" className="text-[1em]">
-        {row.getValue('target_audience')}
-      </Badge>
-    ),
-  },
-  {
-    accessorKey: 'pages',
-    header: 'Pages',
-    cell: ({ row }) => <div>{row.getValue('pages')}</div>,
-  },
+
+  // {
+  //   accessorKey: 'genre',
+  //   header: 'Genre',
+  //   cell: ({ row }) => (
+  //     <div>
+  //       <Badge variant="outline" className="text-[1em]">
+  //         {row.getValue('categories')}
+  //       </Badge>
+  //       <div className="text-muted-foreground mt-1 text-[0.95em]">
+  //         {row.original.categories[0].name}
+  //         {/* add other categories */}
+  //       </div>
+  //     </div>
+  //   ),
+  // },
 ];

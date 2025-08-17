@@ -1,23 +1,20 @@
 'use client';
 
 import {
-  ColumnFiltersState,
-  VisibilityState,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
   getPaginationRowModel,
   useReactTable,
 } from '@tanstack/react-table';
 import { ChevronDown } from 'lucide-react';
-import * as React from 'react';
+import { useState } from 'react';
 
-import { Book, columns } from '@/components/datatable/columns';
+import { columns } from '@/components/datatable/columns';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -29,109 +26,87 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useGetBooksQuery } from '@/lib/api/bookApi';
 
-interface LibraryDataTableProps {
-  data: Book[];
-}
+import Spinner from '../ui/Spinner';
 
-export default function LibraryDataTable({ data }: LibraryDataTableProps) {
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    [],
-  );
-  const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>({});
+export default function LibraryDataTable() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchType, setSearchType] = useState('title'); // algorithms
+
+  const { data, isLoading } = useGetBooksQuery({ searchType: 'vector' });
+
+  const books = data?.data || [];
 
   const table = useReactTable({
-    data,
+    data: books,
     columns,
-    onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onColumnVisibilityChange: setColumnVisibility,
-    state: {
-      columnFilters,
-      columnVisibility,
-    },
+    state: {},
   });
+
+  if (isLoading) return <Spinner />;
 
   return (
     <div className="w-full">
-      <div className="flex items-center gap-2 py-4">
+      {/* --- Search & Dropdown --- */}
+      <div className="flex flex-col items-center gap-2 py-4 sm:flex-row">
         <Input
-          placeholder="Search by title..."
-          value={(table.getColumn('title')?.getFilterValue() as string) ?? ''}
-          onChange={(event) =>
-            table.getColumn('title')?.setFilterValue(event.target.value)
-          }
-          className="max-w-sm bg-white"
+          type="text"
+          id="search"
+          name="search"
+          placeholder="Search..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="max-w-md border-(--p2-gray-700) bg-white"
         />
-        <Input
-          placeholder="Search by author..."
-          value={(table.getColumn('author')?.getFilterValue() as string) ?? ''}
-          onChange={(event) =>
-            table.getColumn('author')?.setFilterValue(event.target.value)
-          }
-          className="max-w-sm bg-white"
-        />
+        <button
+          id="search-btn"
+          className="w-52 cursor-pointer rounded-md px-4 py-2 transition-all sm:w-28"
+        >
+          Search
+        </button>
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-auto">
-              Columns <ChevronDown />
+            <Button variant="outline" className="cursor-pointer">
+              Search by <ChevronDown />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {table
-              .getAllColumns()
-              .filter((column) => column.getCanHide())
-              .map((column) => {
-                const columnNames: Record<string, string> = {
-                  title: 'Title',
-                  author: 'Author',
-                  year: 'Year',
-                  publisher: 'Publisher',
-                  genre: 'Genre',
-                  target_audience: 'Audience',
-                  pages: 'Pages',
-                };
-                return (
-                  <DropdownMenuCheckboxItem
-                    key={column.id}
-                    className="capitalize"
-                    checked={column.getIsVisible()}
-                    onCheckedChange={(value) =>
-                      column.toggleVisibility(!!value)
-                    }
-                  >
-                    {columnNames[column.id] || column.id}
-                  </DropdownMenuCheckboxItem>
-                );
-              })}
+            <DropdownMenuItem onClick={() => setSearchType('title')}>
+              Algorithm 1
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setSearchType('author')}>
+              Algorithm 2
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {/* --- Table --- */}
       <div className="min-h-[699px] overflow-hidden border bg-white">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext(),
-                          )}
-                    </TableHead>
-                  );
-                })}
+                {headerGroup.headers.map((header) => (
+                  <TableHead key={header.id}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                  </TableHead>
+                ))}
               </TableRow>
             ))}
           </TableHeader>
+
           <TableBody>
-            {table.getRowModel().rows?.length ? (
+            {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
@@ -157,6 +132,8 @@ export default function LibraryDataTable({ data }: LibraryDataTableProps) {
           </TableBody>
         </Table>
       </div>
+
+      {/* --- Pagination --- */}
       <div className="flex items-center justify-end space-x-2 py-4">
         <div className="text-muted-foreground flex-1 text-sm">
           Showing {table.getRowModel().rows.length} of{' '}
