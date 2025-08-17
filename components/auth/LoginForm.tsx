@@ -1,11 +1,13 @@
 'use client';
+
+import clsx from 'clsx';
+import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { toast } from 'sonner';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from 'lucide-react';
-import { useState } from 'react';
-import clsx from 'clsx';
-import { toast } from 'sonner';
-import { useRouter } from 'next/navigation';
 import { useLoginMutation } from '@/lib/api/authApi';
 
 export default function LoginForm() {
@@ -13,7 +15,9 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>(
+    {},
+  );
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -45,62 +49,64 @@ export default function LoginForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-(--p2-gray-300) w-11/12 sm:w-[500px] space-y-4 p-5 border border-(--p2-gray-400) rounded-xl flex flex-col justify-between items-center shadow-xl"
+      className="flex w-11/12 flex-col items-center justify-between space-y-4 rounded-xl border border-(--p2-gray-400) bg-(--p2-gray-300) p-5 shadow-xl sm:w-[500px]"
     >
       <h2 className="text-2xl font-semibold">Sign In</h2>
 
       <div className="w-full space-y-1">
         <div
           className={clsx(
-            'bg-(--p2-gray-050) relative flex items-center rounded-md border pl-2',
-            errors.email ? 'border-red-500' : 'focus-within:ring-1 focus-within:ring-ring'
+            'relative flex items-center rounded-md border bg-(--p2-gray-050) pl-2',
+            errors.email
+              ? 'border-red-500'
+              : 'focus-within:ring-ring focus-within:ring-1',
           )}
         >
-          <MailIcon className="h-5 w-5 text-muted-foreground" />
+          <MailIcon className="text-muted-foreground h-5 w-5" />
           <Input
             type="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border-0 focus-visible:ring-0 shadow-none"
+            className="border-0 shadow-none focus-visible:ring-0"
           />
         </div>
         {errors.email && (
-          <p className="text-sm text-red-600 font-medium">{errors.email}</p>
+          <p className="text-sm font-medium text-red-600">{errors.email}</p>
         )}
       </div>
 
       <div className="w-full space-y-1">
         <div
           className={clsx(
-            'bg-(--p2-gray-050) relative flex items-center rounded-md border px-2',
+            'relative flex items-center rounded-md border bg-(--p2-gray-050) px-2',
             errors.password
               ? 'border-red-500'
-              : 'focus-within:ring-1 focus-within:ring-ring'
+              : 'focus-within:ring-ring focus-within:ring-1',
           )}
         >
-          <LockIcon className="h-5 w-5 text-muted-foreground" />
+          <LockIcon className="text-muted-foreground h-5 w-5" />
           <Input
             type={showPassword ? 'text' : 'password'}
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="border-0 focus-visible:ring-0 shadow-none"
+            className="border-0 shadow-none focus-visible:ring-0"
           />
           <button type="button" onClick={togglePasswordVisibility}>
             {showPassword ? (
-              <EyeOffIcon className="h-5 w-5 text-muted-foreground" />
+              <EyeOffIcon className="text-muted-foreground h-5 w-5" />
             ) : (
-              <EyeIcon className="h-5 w-5 text-muted-foreground" />
+              <EyeIcon className="text-muted-foreground h-5 w-5" />
             )}
           </button>
         </div>
         {errors.password && (
-          <p className="text-sm text-red-600 font-medium">{errors.password}</p>
+          <p className="text-sm font-medium text-red-600">{errors.password}</p>
         )}
       </div>
 
-      <Button type="submit" className="w-1/2 cursor-pointer text-xl h-10">
+      <Button type="submit" className="h-10 w-1/2 cursor-pointer text-xl">
         {isLoading ? 'Logging in...' : 'Log In'}
       </Button>
     </form>

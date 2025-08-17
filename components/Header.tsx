@@ -7,7 +7,7 @@ type HeaderProps = {
 
 const Header = ({ isProfile }: HeaderProps) => {
   return (
-    <header className="p-4 flex flex-col sm:flex-row gap-y-3.5 sm:gap-y-0 items-center justify-between bg-(--p2-gray-900) text-white">
+    <header className="flex flex-col items-center justify-between gap-y-3.5 bg-(--p2-gray-900) p-4 text-white sm:flex-row sm:gap-y-0">
       <div>
         <Link
           id="logo-link"

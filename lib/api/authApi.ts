@@ -1,10 +1,11 @@
-import { baseApi } from './baseApi';
 import type {
   LoginRequest,
   LoginResponse,
-  RegisterResponse,
   RegisterRequest,
+  RegisterResponse,
 } from '@/lib/types';
+
+import { baseApi } from './baseApi';
 
 interface User {
   id: string;

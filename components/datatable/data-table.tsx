@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import {
   ColumnFiltersState,
   VisibilityState,
@@ -11,6 +10,9 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { ChevronDown } from 'lucide-react';
+import * as React from 'react';
+
+import { Book, columns } from '@/components/datatable/columns';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -27,15 +29,17 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { columns, Book } from '@/components/datatable/columns';
 
 interface LibraryDataTableProps {
   data: Book[];
 }
 
 export default function LibraryDataTable({ data }: LibraryDataTableProps) {
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    [],
+  );
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({});
 
   const table = useReactTable({
     data,
@@ -95,7 +99,9 @@ export default function LibraryDataTable({ data }: LibraryDataTableProps) {
                     key={column.id}
                     className="capitalize"
                     checked={column.getIsVisible()}
-                    onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                    onCheckedChange={(value) =>
+                      column.toggleVisibility(!!value)
+                    }
                   >
                     {columnNames[column.id] || column.id}
                   </DropdownMenuCheckboxItem>
@@ -104,7 +110,7 @@ export default function LibraryDataTable({ data }: LibraryDataTableProps) {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="border min-h-[699px] bg-white overflow-hidden">
+      <div className="min-h-[699px] overflow-hidden border bg-white">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -114,7 +120,10 @@ export default function LibraryDataTable({ data }: LibraryDataTableProps) {
                     <TableHead key={header.id}>
                       {header.isPlaceholder
                         ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
                     </TableHead>
                   );
                 })}
@@ -127,14 +136,20 @@ export default function LibraryDataTable({ data }: LibraryDataTableProps) {
                 <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
                     </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
                   No results found.
                 </TableCell>
               </TableRow>
@@ -143,7 +158,7 @@ export default function LibraryDataTable({ data }: LibraryDataTableProps) {
         </Table>
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="flex-1 text-sm text-muted-foreground">
+        <div className="text-muted-foreground flex-1 text-sm">
           Showing {table.getRowModel().rows.length} of{' '}
           {table.getPrePaginationRowModel().rows.length} records
         </div>
