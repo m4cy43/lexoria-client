@@ -1,5 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { IoLogOut } from 'react-icons/io5';
+import { Button } from './ui/button';
 
 type HeaderProps = {
   isProfile?: boolean;
@@ -25,7 +27,7 @@ const Header = ({ isProfile }: HeaderProps) => {
         </Link>
       </div>
       <div>
-        <nav>
+        <nav className="flex flex-row gap-x-10">
           <ul className="flex flex-row gap-x-10">
             <li className="nav-link">
               <Link href="/manual">Manual</Link>
@@ -41,6 +43,9 @@ const Header = ({ isProfile }: HeaderProps) => {
               </li>
             )}
           </ul>
+          <button className="cursor-pointer" aria-label="Logout">
+            <IoLogOut size="1.6rem" />
+          </button>
         </nav>
       </div>
     </header>
