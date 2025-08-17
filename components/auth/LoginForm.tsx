@@ -38,7 +38,7 @@ export default function LoginForm() {
       try {
         await login({ email, password }).unwrap();
         toast.success('Successfuly logged in.');
-        // router.push('/');
+        router.push('/');
       } catch (err) {
         // err: any
         toast.error('Invalid email or password');

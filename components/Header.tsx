@@ -1,15 +1,42 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { IoLogOut } from 'react-icons/io5';
-import { Button } from './ui/button';
+
+import LogoutButton from '@/components/ui/LogoutButton';
 
 type HeaderProps = {
   isProfile?: boolean;
+  isManual?: boolean;
+  isBookPage?: boolean;
 };
 
-const Header = ({ isProfile }: HeaderProps) => {
+const Header = ({ isProfile, isManual, isBookPage }: HeaderProps) => {
+  let links: { href: string; label: string }[] = [];
+
+  if (isManual) {
+    links = [
+      { href: '/', label: 'Books' },
+      { href: '/profile', label: 'Profile' },
+    ];
+  } else if (isProfile) {
+    links = [
+      { href: '/', label: 'Books' },
+      { href: '/manual', label: 'Manual' },
+    ];
+  } else if (isBookPage) {
+    links = [
+      { href: '/', label: 'Books' },
+      { href: '/profile', label: 'Profile' },
+      { href: '/manual', label: 'Manual' },
+    ];
+  } else {
+    links = [
+      { href: '/profile', label: 'Profile' },
+      { href: '/manual', label: 'Manual' },
+    ];
+  }
+
   return (
-    <header className="p-4 flex flex-col sm:flex-row gap-y-3.5 sm:gap-y-0 items-center justify-between bg-(--p2-gray-900) text-white">
+    <header className="flex flex-col items-center justify-between gap-y-3.5 bg-(--p2-gray-900) p-4 text-white shadow-xl sm:flex-row sm:gap-y-0">
       <div>
         <Link
           id="logo-link"
@@ -27,25 +54,16 @@ const Header = ({ isProfile }: HeaderProps) => {
         </Link>
       </div>
       <div>
-        <nav className="flex flex-row gap-x-10">
-          <ul className="flex flex-row gap-x-10">
-            <li className="nav-link">
-              <Link href="/manual">Manual</Link>
-            </li>
-
-            {isProfile ? (
-              <li className="nav-link">
-                <Link href="/">Books</Link>
+        <nav className="flex flex-row gap-x-9">
+          <ul className="flex flex-row gap-x-9">
+            {links.map((link) => (
+              <li key={link.href} className="nav-link">
+                <Link href={link.href}>{link.label}</Link>
               </li>
-            ) : (
-              <li className="nav-link">
-                <Link href="/profile">Profile</Link>
-              </li>
-            )}
+            ))}
           </ul>
-          <button className="cursor-pointer" aria-label="Logout">
-            <IoLogOut size="1.6rem" />
-          </button>
+
+          <LogoutButton />
         </nav>
       </div>
     </header>

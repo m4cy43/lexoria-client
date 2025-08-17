@@ -152,6 +152,7 @@ html {
 }
 
 .nav-link a:hover,
-.nav-link a:active {
+.nav-link a:active,
+#logout-btn:hover {
   color: var(--p1-tan);
 }

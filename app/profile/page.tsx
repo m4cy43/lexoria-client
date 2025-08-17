@@ -8,7 +8,7 @@ import Spinner from '@/components/ui/Spinner';
 import { useGetCurrentUserQuery } from '@/lib/api/authApi';
 
 // Example
-const Profile: React.FC = () => {
+const Profile = () => {
   const { data, isLoading } = useGetCurrentUserQuery();
 
   useEffect(() => {
