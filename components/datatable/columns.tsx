@@ -3,7 +3,6 @@
 import { ColumnDef } from '@tanstack/react-table';
 import Link from 'next/link';
 
-import { Badge } from '@/components/ui/badge';
 import type { Book } from '@/lib/types';
 
 export const columns: ColumnDef<Book>[] = [

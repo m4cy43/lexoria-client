@@ -1,31 +1,33 @@
+'use client';
+
 import Image from 'next/image';
 import { MdMenuBook } from 'react-icons/md';
 
 import BookDescription from '@/components/book/BookDescription';
 import BookInfoRow from '@/components/book/BookInfoRow';
+import Spinner from '@/components/ui/Spinner';
 import { Badge } from '@/components/ui/badge';
-import mockData from '@/utils/library_books_data.json';
+import { useGetBookQuery } from '@/lib/api/bookApi';
 
 interface BookPageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
-const BookPage = async ({ params }: BookPageProps) => {
-  const { id } = await params;
-  // const bookData = mockData.books.find((book) => book.id === id);
-  const bookData = mockData.books.find((book) => book.id === id);
+const BookPage = ({ params }: BookPageProps) => {
+  const { id } = params;
+
+  const { data, isLoading } = useGetBookQuery({ id });
+
+  if (isLoading) return <Spinner />;
 
   return (
     <div className="flex h-full flex-col px-0 py-2 md:px-4">
       <div className="flex flex-col items-center justify-center lg:flex-row lg:items-start">
         <div className="h-[500px] w-[320px] overflow-hidden rounded-2xl border border-(--p2-gray-400) bg-(--p2-gray-300) shadow-lg">
-          <div className="flex h-full w-full items-center justify-center">
-            <MdMenuBook className="text-8xl text-(--p2-gray-800)" />
-          </div>
-          {/* {bookData?.imageUrl ? (
+          {data?.imageUrl ? (
             <Image
-              className="w-full h-full object-cover"
-              src={bookData.imageUrl}
+              className="h-full w-full object-cover"
+              src={data.imageUrl}
               alt="book cover"
               width={320}
               height={500}
@@ -36,41 +38,35 @@ const BookPage = async ({ params }: BookPageProps) => {
               }}
             />
           ) : (
-            <div className="w-full h-full flex justify-center items-center">
+            <div className="flex h-full w-full items-center justify-center">
               <MdMenuBook className="text-8xl text-gray-400" />
             </div>
-          )} */}
+          )}
         </div>
         <div className="py-3.5 pl-0 lg:py-0 lg:pl-10">
-          <h1 className="mb-2 text-2xl font-bold">{bookData?.title}</h1>
+          <h1 className="mb-2 text-2xl font-bold">{data?.title}</h1>
           <p className="mb-3 text-[1.1em]">
-            <span>{bookData?.author}</span>
-            {/* {bookData?.co_authors && bookData.co_authors.length > 0 && (
-              <span>, {bookData.co_authors.join(', ')}</span>
-            )} */}
+            {data?.authors && data.authors.length > 0 && (
+              <span>{data.authors.map((el) => el.name).join(', ')}</span>
+            )}
           </p>
 
           <div className="mb-3 flex-row flex-wrap capitalize">
             <Badge className="text-[1em]" variant="default">
-              {bookData?.genre}
-            </Badge>{' '}
-            &nbsp;
-            {/* {bookData?.subgenre && bookData.subgenre.length > 0 && (
-              <Badge className="text-[1em]" variant="secondary"></Badge>
-            )} */}
-            <Badge className="bg-(--p2-gray-200) text-[1em]" variant="outline">
-              {bookData?.subgenre}
+              {data?.categories && data.categories.length > 0 && (
+                <span>{data.categories.map((el) => el.name).join(', ')}</span>
+              )}
             </Badge>
           </div>
 
           <div className="mb-3 space-y-2">
-            <BookInfoRow label="Publisher" value={bookData?.publisher} />
-            <BookInfoRow label="Pages" value={bookData?.pages?.toString()} />
-            <BookInfoRow label="Language" value={bookData?.original_language} />
-            {/* Rating, publication_date, isbn, keywords */}
+            <p className="mb-3 text-[1.1em]">
+              <span>{data?.publisher?.name}</span>
+            </p>
+            <BookInfoRow label="Publish date" value={data?.publishedDate} />
           </div>
 
-          <BookDescription description={bookData?.description} />
+          <BookDescription description={data?.description} />
         </div>
       </div>
 

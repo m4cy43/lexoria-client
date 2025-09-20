@@ -1,20 +1,24 @@
-import type { Book, BookQuery, PaginatedResponse } from '@/lib/types';
+import type {
+  Book,
+  BookQuery,
+  BookRequest,
+  PaginatedResponse,
+} from '@/lib/types';
 
 import { baseApi } from './baseApi';
 
 export const bookApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    // login: builder.mutation<LoginResponse, LoginRequest>({
-    //   query: (credentials) => ({
-    //     url: 'auth/login',
-    //     method: 'POST',
-    //     body: credentials,
-    //   }),
-    //   invalidatesTags: ['Auth'],
-    // }),
     getBooks: builder.query<PaginatedResponse<Book>, BookQuery>({
-      query: () => ({
-        url: 'books',
+      query: ({ page = 1, limit = 10, search = '', searchType = 'text' }) => ({
+        url: `books?page=${page}&limit=${limit}&search=${search}&searchType=${searchType}`,
+        method: 'GET',
+      }),
+      providesTags: ['Book'],
+    }),
+    getBook: builder.query<Book, BookRequest>({
+      query: ({ id }) => ({
+        url: `books/${id}`,
         method: 'GET',
       }),
       providesTags: ['Book'],
@@ -22,4 +26,4 @@ export const bookApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetBooksQuery } = bookApi;
+export const { useGetBooksQuery, useGetBookQuery } = bookApi;

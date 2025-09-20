@@ -166,3 +166,7 @@ html {
   background-color: var(--p1-tan);
   color: black;
 }
+
+.table-header th {
+  font-weight: 800;
+}

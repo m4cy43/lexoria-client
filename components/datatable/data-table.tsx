@@ -3,13 +3,13 @@
 import {
   flexRender,
   getCoreRowModel,
-  getPaginationRowModel,
   useReactTable,
 } from '@tanstack/react-table';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
 import { columns } from '@/components/datatable/columns';
+import Spinner from '@/components/ui/Spinner';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -27,23 +27,37 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useGetBooksQuery } from '@/lib/api/bookApi';
-
-import Spinner from '../ui/Spinner';
+import { useDebounce } from '@/lib/hooks/useDebounce';
 
 export default function LibraryDataTable() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchType, setSearchType] = useState('title'); // algorithms
+  const [searchType, setSearchType] = useState('text');
+  const [page, setPage] = useState(1);
+  const limit = 10;
 
-  const { data, isLoading } = useGetBooksQuery({ searchType: 'vector' });
+  const debouncedSearch = useDebounce(searchQuery, 300);
+
+  const { data, isLoading } = useGetBooksQuery({
+    page,
+    limit,
+    search: debouncedSearch,
+    searchType,
+  });
 
   const books = data?.data || [];
+  const meta = data?.meta;
 
   const table = useReactTable({
     data: books,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    state: {},
+    manualPagination: true,
+    state: {
+      pagination: {
+        pageIndex: page - 1, // react-table starts with 0
+        pageSize: limit,
+      },
+    },
   });
 
   if (isLoading) return <Spinner />;
@@ -63,7 +77,8 @@ export default function LibraryDataTable() {
         />
         <button
           id="search-btn"
-          className="w-52 cursor-pointer rounded-md px-4 py-2 transition-all sm:w-28"
+          className="w-52 cursor-pointer rounded-md px-4 py-1.5 transition-all sm:w-28"
+          onClick={() => setPage(1)}
         >
           Search
         </button>
@@ -71,24 +86,31 @@ export default function LibraryDataTable() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="cursor-pointer">
-              Search by <ChevronDown />
+              {searchType ? `Search by: ${searchType}` : 'Search by'}{' '}
+              <ChevronDown />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => setSearchType('title')}>
-              Algorithm 1
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setSearchType('author')}>
-              Algorithm 2
-            </DropdownMenuItem>
+            {['text', 'vector', 'fuzzy', 'hybrid', 'rag'].map((type) => (
+              <DropdownMenuItem
+                key={type}
+                onClick={() => setSearchType(type)}
+                className={
+                  searchType === type ? 'bg-gray-100 font-semibold' : ''
+                }
+              >
+                {type.charAt(0).toUpperCase() + type.slice(1)}
+                {searchType === type && <span className="ml-2">✔</span>}
+              </DropdownMenuItem>
+            ))}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
       {/* --- Table --- */}
-      <div className="min-h-[699px] overflow-hidden border bg-white">
+      <div className="h-full overflow-hidden border bg-white">
         <Table>
-          <TableHeader>
+          <TableHeader className="table-header">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
@@ -136,16 +158,29 @@ export default function LibraryDataTable() {
       {/* --- Pagination --- */}
       <div className="flex items-center justify-end space-x-2 py-4">
         <div className="text-muted-foreground flex-1 text-sm">
-          Showing {table.getRowModel().rows.length} of{' '}
-          {table.getPrePaginationRowModel().rows.length} records
+          {meta ? (
+            <>
+              Showing{' '}
+              <span className="font-medium">
+                {(meta.currentPage - 1) * meta.itemsPerPage + 1}
+              </span>{' '}
+              –{' '}
+              <span className="font-medium">
+                {(meta.currentPage - 1) * meta.itemsPerPage + books.length}
+              </span>{' '}
+              of <span className="font-medium">{meta.totalItems}</span> results
+            </>
+          ) : (
+            'No data'
+          )}
         </div>
         <div className="space-x-2">
           <Button
             variant="outline"
             className="cursor-pointer"
             size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
+            onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
+            disabled={!meta?.hasPrevPage}
           >
             Prev
           </Button>
@@ -153,8 +188,8 @@ export default function LibraryDataTable() {
             variant="outline"
             size="sm"
             className="cursor-pointer"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
+            onClick={() => setPage((prev) => prev + 1)}
+            disabled={!meta?.hasNextPage}
           >
             Next
           </Button>

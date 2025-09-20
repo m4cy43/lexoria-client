@@ -26,30 +26,9 @@ export interface User {
   roles: string[];
 }
 
-//mock data
-// export interface Book {
-//   id: string;
-//   title: string;
-//   original_title: string | null;
-//   author: string;
-//   co_authors: string | null;
-//   publisher: string;
-//   year: number;
-//   place_of_publication: string;
-//   original_language: string;
-//   translation_language: string | null;
-//   genre: string;
-//   subgenre: string | null;
-//   thematic_category: string;
-//   keywords: Array<string> | null;
-//   target_audience: string;
-//   pages: number;
-//   condition: string; // not shown
-//   description: string | null;
-//   edition: string;
-//   availability: string;
-//   copies: number;
-// }
+export interface BookRequest {
+  id: string;
+}
 
 export interface PaginationMeta {
   currentPage: number;
