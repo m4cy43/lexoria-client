@@ -122,7 +122,7 @@ export default function LibraryDataTable() {
       </div>
 
       {searchType === 'rag' ? (
-        <RagRecommendations data={data} />
+        <RagRecommendations data={data?.recommended} />
       ) : (
         <>
           {/* --- Table --- */}
