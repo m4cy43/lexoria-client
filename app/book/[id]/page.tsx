@@ -60,17 +60,13 @@ const BookPage = ({ params }: BookPageProps) => {
           </div>
 
           <div className="mb-3 space-y-2">
-            <p className="mb-3 text-[1.1em]">
-              <span>{data?.publisher?.name}</span>
-            </p>
+            <BookInfoRow label="Publisher" value={data?.publisher?.name} />
             <BookInfoRow label="Publish date" value={data?.publishedDate} />
           </div>
 
           <BookDescription description={data?.description} />
         </div>
       </div>
-
-      <div>{/* recommendations / related books / you may also like */}</div>
     </div>
   );
 };

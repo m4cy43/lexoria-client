@@ -8,6 +8,7 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
+import RagRecommendations from '@/components/RagRecommendations';
 import { columns } from '@/components/datatable/columns';
 import Spinner from '@/components/ui/Spinner';
 import { Button } from '@/components/ui/button';
@@ -27,20 +28,24 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useGetBooksQuery } from '@/lib/api/bookApi';
-import { useDebounce } from '@/lib/hooks/useDebounce';
+
+// import { useDebounce } from '@/lib/hooks/useDebounce';
 
 export default function LibraryDataTable() {
+  const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('text');
+
   const [page, setPage] = useState(1);
   const limit = 10;
 
-  const debouncedSearch = useDebounce(searchQuery, 300);
+  // const debouncedSearch = useDebounce(searchQuery, 500);
 
   const { data, isLoading } = useGetBooksQuery({
     page,
     limit,
-    search: debouncedSearch,
+    search: searchQuery, // only when we change searchQuery
+    // search: debouncedSearch,
     searchType,
   });
 
@@ -61,6 +66,10 @@ export default function LibraryDataTable() {
   });
 
   if (isLoading) return <Spinner />;
+  console.log('books: ', books);
+  console.log('meta: ', meta);
+  console.log('searchInput: ', searchInput);
+  console.log('searchQuery: ', searchQuery, 'searchType: ', searchType);
 
   return (
     <div className="w-full">
@@ -71,14 +80,19 @@ export default function LibraryDataTable() {
           id="search"
           name="search"
           placeholder="Search..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          value={searchInput}
+          // onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => setSearchInput(e.target.value)}
           className="max-w-md border-(--p2-gray-700) bg-white"
         />
         <button
           id="search-btn"
           className="w-52 cursor-pointer rounded-md px-4 py-1.5 transition-all sm:w-28"
-          onClick={() => setPage(1)}
+          // onClick={() => setPage(1)}
+          onClick={() => {
+            setPage(1);
+            setSearchQuery(searchInput.trim());
+          }}
         >
           Search
         </button>
@@ -107,94 +121,101 @@ export default function LibraryDataTable() {
         </DropdownMenu>
       </div>
 
-      {/* --- Table --- */}
-      <div className="h-full overflow-hidden border bg-white">
-        <Table>
-          <TableHeader className="table-header">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
+      {searchType === 'rag' ? (
+        <RagRecommendations data={data} />
+      ) : (
+        <>
+          {/* --- Table --- */}
+          <div className="h-full overflow-hidden border bg-white">
+            <Table>
+              <TableHeader className="table-header">
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow key={headerGroup.id}>
+                    {headerGroup.headers.map((header) => (
+                      <TableHead key={header.id}>
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext(),
+                            )}
+                      </TableHead>
+                    ))}
+                  </TableRow>
                 ))}
-              </TableRow>
-            ))}
-          </TableHeader>
+              </TableHeader>
 
-          <TableBody>
-            {table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
+              <TableBody>
+                {table.getRowModel().rows.length ? (
+                  table.getRowModel().rows.map((row) => (
+                    <TableRow key={row.id}>
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={columns.length}
+                      className="h-24 text-center"
+                    >
+                      No results found.
                     </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  No results found.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
 
-      {/* --- Pagination --- */}
-      <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="text-muted-foreground flex-1 text-sm">
-          {meta ? (
-            <>
-              Showing{' '}
-              <span className="font-medium">
-                {(meta.currentPage - 1) * meta.itemsPerPage + 1}
-              </span>{' '}
-              –{' '}
-              <span className="font-medium">
-                {(meta.currentPage - 1) * meta.itemsPerPage + books.length}
-              </span>{' '}
-              of <span className="font-medium">{meta.totalItems}</span> results
-            </>
-          ) : (
-            'No data'
-          )}
-        </div>
-        <div className="space-x-2">
-          <Button
-            variant="outline"
-            className="cursor-pointer"
-            size="sm"
-            onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-            disabled={!meta?.hasPrevPage}
-          >
-            Prev
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer"
-            onClick={() => setPage((prev) => prev + 1)}
-            disabled={!meta?.hasNextPage}
-          >
-            Next
-          </Button>
-        </div>
-      </div>
+          {/* --- Pagination --- */}
+          <div className="flex items-center justify-end space-x-2 py-4">
+            <div className="text-muted-foreground flex-1 text-sm">
+              {meta ? (
+                <>
+                  Showing{' '}
+                  <span className="font-medium">
+                    {(meta.currentPage - 1) * meta.itemsPerPage + 1}
+                  </span>{' '}
+                  –{' '}
+                  <span className="font-medium">
+                    {(meta.currentPage - 1) * meta.itemsPerPage + books.length}
+                  </span>{' '}
+                  of <span className="font-medium">{meta.totalItems}</span>{' '}
+                  results
+                </>
+              ) : (
+                'No data'
+              )}
+            </div>
+            <div className="space-x-2">
+              <Button
+                variant="outline"
+                className="cursor-pointer"
+                size="sm"
+                onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
+                disabled={!meta?.hasPrevPage}
+              >
+                Prev
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="cursor-pointer"
+                onClick={() => setPage((prev) => prev + 1)}
+                disabled={!meta?.hasNextPage}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
