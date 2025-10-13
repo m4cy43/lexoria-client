@@ -45,7 +45,7 @@ export interface PaginationMeta {
 export interface PaginatedResponse<T> {
   data: T[];
   meta: PaginationMeta;
-  recommended?: T[];
+  recommended?: RecommendedBook[];
 }
 
 export enum SortDirection {
@@ -72,6 +72,17 @@ export interface Book {
 
   similarityScore?: number | null;
   distance?: number | null;
+
+  authors: Entity[];
+  categories: Entity[];
+  publisher: Entity | NullEntity | null;
+}
+
+export interface RecommendedBook {
+  id: string;
+  title: string;
+  reason: string;
+  imageUrl: string;
 
   authors: Entity[];
   categories: Entity[];

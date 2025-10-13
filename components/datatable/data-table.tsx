@@ -8,7 +8,6 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
-import RagRecommendations from '@/components/RagRecommendations';
 import { columns } from '@/components/datatable/columns';
 import Spinner from '@/components/ui/Spinner';
 import { Button } from '@/components/ui/button';
@@ -28,6 +27,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useGetBooksQuery } from '@/lib/api/bookApi';
+
+import RagCard from '../RagCard';
 
 // import { useDebounce } from '@/lib/hooks/useDebounce';
 
@@ -51,6 +52,7 @@ export default function LibraryDataTable() {
 
   const books = data?.data || [];
   const meta = data?.meta;
+  const recommended = data?.recommended || [];
 
   const table = useReactTable({
     data: books,
@@ -68,6 +70,7 @@ export default function LibraryDataTable() {
   if (isLoading) return <Spinner />;
   console.log('books: ', books);
   console.log('meta: ', meta);
+  console.log('recs: ', recommended);
   console.log('searchInput: ', searchInput);
   console.log('searchQuery: ', searchQuery, 'searchType: ', searchType);
 
@@ -79,7 +82,9 @@ export default function LibraryDataTable() {
           type="text"
           id="search"
           name="search"
-          placeholder="Search..."
+          placeholder={
+            searchType === 'rag' ? 'Enter your search query...' : 'Search...'
+          }
           value={searchInput}
           // onChange={(e) => setSearchQuery(e.target.value)}
           onChange={(e) => setSearchInput(e.target.value)}
@@ -122,7 +127,11 @@ export default function LibraryDataTable() {
       </div>
 
       {searchType === 'rag' ? (
-        <RagRecommendations data={data?.recommended} />
+        <div className="flex flex-col items-center gap-4">
+          {recommended.map((b) => (
+            <RagCard key={b.id} book={b} />
+          ))}
+        </div>
       ) : (
         <>
           {/* --- Table --- */}
@@ -177,18 +186,11 @@ export default function LibraryDataTable() {
           <div className="flex items-center justify-end space-x-2 py-4">
             <div className="text-muted-foreground flex-1 text-sm">
               {meta ? (
-                <>
-                  Showing{' '}
-                  <span className="font-medium">
-                    {(meta.currentPage - 1) * meta.itemsPerPage + 1}
-                  </span>{' '}
-                  –{' '}
-                  <span className="font-medium">
-                    {(meta.currentPage - 1) * meta.itemsPerPage + books.length}
-                  </span>{' '}
-                  of <span className="font-medium">{meta.totalItems}</span>{' '}
-                  results
-                </>
+                <span className="font-medium">
+                  Showing {(meta.currentPage - 1) * meta.itemsPerPage + 1} –{' '}
+                  {(meta.currentPage - 1) * meta.itemsPerPage + books.length} of{' '}
+                  {meta.totalItems} results
+                </span>
               ) : (
                 'No data'
               )}

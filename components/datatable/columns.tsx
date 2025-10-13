@@ -23,24 +23,13 @@ export const columns: ColumnDef<Book>[] = [
     id: 'authors',
     header: 'Author',
   },
-  // {
-  //   accessorKey: 'authors',
-  //   header: 'Author',
-  //   cell: ({ row }) => (
-  //     <div>
-  //       <div>{row.getValue('authors')}</div>
-  //       {row.original.authors[0].name}
-  //       {/* add other authors */}
-  //     </div>
-  //   ),
-  // },
+
   {
     accessorKey: 'publishedDate',
     header: 'Year',
     cell: ({ row }) => (
       <div>{new Date(row.getValue('publishedDate')).getFullYear()}</div>
     ),
-    // publishedDate // year
   },
 
   {
@@ -48,20 +37,4 @@ export const columns: ColumnDef<Book>[] = [
     id: 'categories',
     header: 'Genre',
   },
-
-  // {
-  //   accessorKey: 'genre',
-  //   header: 'Genre',
-  //   cell: ({ row }) => (
-  //     <div>
-  //       <Badge variant="outline" className="text-[1em]">
-  //         {row.getValue('categories')}
-  //       </Badge>
-  //       <div className="text-muted-foreground mt-1 text-[0.95em]">
-  //         {row.original.categories[0].name}
-  //         {/* add other categories */}
-  //       </div>
-  //     </div>
-  //   ),
-  // },
 ];
