@@ -8,6 +8,8 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
+import FilterDropdown from '@/components/FilterDropdown';
+import RagCard from '@/components/RagCard';
 import { columns } from '@/components/datatable/columns';
 import Spinner from '@/components/ui/Spinner';
 import { Button } from '@/components/ui/button';
@@ -26,33 +28,39 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useGetBooksQuery } from '@/lib/api/bookApi';
-
-import RagCard from '../RagCard';
-
-// import { useDebounce } from '@/lib/hooks/useDebounce';
+import { useGetAuthorsFilterQuery, useGetBooksQuery } from '@/lib/api/bookApi';
+import { useDebounce } from '@/lib/hooks/useDebounce';
+import { Entity } from '@/lib/types';
 
 export default function LibraryDataTable() {
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('text');
-
   const [page, setPage] = useState(1);
   const limit = 10;
 
-  // const debouncedSearch = useDebounce(searchQuery, 500);
+  // <====== FILTER ====== AUTHORS ======>
+  const [selectedAuthors, setSelectedAuthors] = useState<Entity[]>([]);
+  const [searchAuthorInput, setSearchAuthorInput] = useState('');
+  const debouncedAuthorSearch = useDebounce(searchAuthorInput, 400);
+  const { data: authorsData, isLoading: isLoadingAuthors } =
+    useGetAuthorsFilterQuery({
+      search: debouncedAuthorSearch,
+    });
 
+  // <====== MAIN ====== BOOK DATA ======>
   const { data, isLoading } = useGetBooksQuery({
     page,
     limit,
     search: searchQuery, // only when we change searchQuery
-    // search: debouncedSearch,
     searchType,
+    // add selectedAuthors !
   });
 
   const books = data?.data || [];
   const meta = data?.meta;
   const recommended = data?.recommended || [];
+  const authors = authorsData?.data || [];
 
   const table = useReactTable({
     data: books,
@@ -68,62 +76,78 @@ export default function LibraryDataTable() {
   });
 
   if (isLoading) return <Spinner />;
-  console.log('books: ', books);
-  console.log('meta: ', meta);
-  console.log('recs: ', recommended);
-  console.log('searchInput: ', searchInput);
-  console.log('searchQuery: ', searchQuery, 'searchType: ', searchType);
+
+  // console.log('books: ', books);
+  // console.log('meta: ', meta);
+  // console.log('recs: ', recommended);
+  // console.log('searchInput: ', searchInput);
+  // console.log('searchQuery: ', searchQuery, 'searchType: ', searchType);
+  console.log('authorsData: ', authorsData);
+  console.log('debouncedAuthorSearch: ', debouncedAuthorSearch);
+  console.log('selectedAuthors', selectedAuthors);
 
   return (
     <div className="w-full">
       {/* --- Search & Dropdown --- */}
-      <div className="flex flex-col items-center gap-2 py-4 sm:flex-row">
-        <Input
-          type="text"
-          id="search"
-          name="search"
-          placeholder={
-            searchType === 'rag' ? 'Enter your search query...' : 'Search...'
-          }
-          value={searchInput}
-          // onChange={(e) => setSearchQuery(e.target.value)}
-          onChange={(e) => setSearchInput(e.target.value)}
-          className="max-w-md border-(--p2-gray-700) bg-white"
-        />
-        <button
-          id="search-btn"
-          className="w-52 cursor-pointer rounded-md px-4 py-1.5 transition-all sm:w-28"
-          // onClick={() => setPage(1)}
-          onClick={() => {
-            setPage(1);
-            setSearchQuery(searchInput.trim());
-          }}
-        >
-          Search
-        </button>
+      <div className="flex flex-col items-center justify-between gap-2 py-4 sm:flex-row">
+        <div className="flex flex-1 items-center gap-2">
+          <Input
+            type="text"
+            id="search"
+            name="search"
+            placeholder={
+              searchType === 'rag' ? 'Enter your search query...' : 'Search...'
+            }
+            value={searchInput}
+            // onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="max-w-md border-(--p2-gray-700) bg-white"
+          />
+          <button
+            id="search-btn"
+            className="w-52 cursor-pointer rounded-md px-4 py-1.5 transition-all sm:w-28"
+            // onClick={() => setPage(1)}
+            onClick={() => {
+              setPage(1);
+              setSearchQuery(searchInput.trim());
+            }}
+          >
+            Search
+          </button>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="cursor-pointer">
-              {searchType ? `Search by: ${searchType}` : 'Search by'}{' '}
-              <ChevronDown />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {['text', 'vector', 'fuzzy', 'hybrid', 'rag'].map((type) => (
-              <DropdownMenuItem
-                key={type}
-                onClick={() => setSearchType(type)}
-                className={
-                  searchType === type ? 'bg-gray-100 font-semibold' : ''
-                }
-              >
-                {type.charAt(0).toUpperCase() + type.slice(1)}
-                {searchType === type && <span className="ml-2">✔</span>}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="cursor-pointer">
+                {searchType ? `Type: ${searchType}` : 'Type'} <ChevronDown />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {['text', 'vector', 'fuzzy', 'hybrid', 'rag'].map((type) => (
+                <DropdownMenuItem
+                  key={type}
+                  onClick={() => setSearchType(type)}
+                  className={
+                    searchType === type ? 'bg-gray-100 font-semibold' : ''
+                  }
+                >
+                  {type.charAt(0).toUpperCase() + type.slice(1)}
+                  {searchType === type && <span className="ml-2">✔</span>}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        <div className="flex flex-1 items-center justify-end gap-2">
+          <FilterDropdown
+            label="Authors"
+            options={authors}
+            selected={selectedAuthors}
+            onChange={setSelectedAuthors}
+            onReset={() => setSelectedAuthors([])}
+            onSearchChange={setSearchAuthorInput}
+            isLoading={isLoadingAuthors}
+          />
+        </div>
       </div>
 
       {searchType === 'rag' ? (

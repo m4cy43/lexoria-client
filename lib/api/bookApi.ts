@@ -2,6 +2,8 @@ import type {
   Book,
   BookQuery,
   BookRequest,
+  Entity,
+  FilterSearchRequest,
   PaginatedResponse,
 } from '@/lib/types';
 
@@ -23,7 +25,18 @@ export const bookApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Book'],
     }),
+    getAuthorsFilter: builder.query<
+      PaginatedResponse<Entity>,
+      FilterSearchRequest
+    >({
+      query: ({ search }) => ({
+        url: `authors?limit=100&search=${search}`,
+        method: 'GET',
+      }),
+      providesTags: ['Author'],
+    }),
   }),
 });
 
-export const { useGetBooksQuery, useGetBookQuery } = bookApi;
+export const { useGetBooksQuery, useGetBookQuery, useGetAuthorsFilterQuery } =
+  bookApi;

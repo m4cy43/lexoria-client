@@ -122,3 +122,7 @@ export interface BookQuery extends BaseQuery {
   filter?: BookFilters;
   similarityThreshold?: number; // 0..1
 }
+
+export interface FilterSearchRequest {
+  search: string;
+}
