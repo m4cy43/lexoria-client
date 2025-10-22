@@ -12,8 +12,14 @@ import { baseApi } from './baseApi';
 export const bookApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getBooks: builder.query<PaginatedResponse<Book>, BookQuery>({
-      query: ({ page = 1, limit = 10, search = '', searchType = 'text' }) => ({
-        url: `books?page=${page}&limit=${limit}&search=${search}&searchType=${searchType}`,
+      query: ({
+        page = 1,
+        limit = 10,
+        search = '',
+        searchType = 'text',
+        filter,
+      }) => ({
+        url: `books?page=${page}&limit=${limit}&search=${search}&searchType=${searchType}&filter.authors[]=${filter?.authors}`,
         method: 'GET',
       }),
       providesTags: ['Book'],
@@ -35,8 +41,33 @@ export const bookApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Author'],
     }),
+    getPublishersFilter: builder.query<
+      PaginatedResponse<Entity>,
+      FilterSearchRequest
+    >({
+      query: ({ search }) => ({
+        url: `publishers?limit=100&search=${search}`,
+        method: 'GET',
+      }),
+      providesTags: ['Publishers'],
+    }),
+    getCategoriesFilter: builder.query<
+      PaginatedResponse<Entity>,
+      FilterSearchRequest
+    >({
+      query: ({ search }) => ({
+        url: `categories?limit=100&search=${search}`,
+        method: 'GET',
+      }),
+      providesTags: ['Categories'],
+    }),
   }),
 });
 
-export const { useGetBooksQuery, useGetBookQuery, useGetAuthorsFilterQuery } =
-  bookApi;
+export const {
+  useGetBooksQuery,
+  useGetBookQuery,
+  useGetAuthorsFilterQuery,
+  useGetCategoriesFilterQuery,
+  useGetPublishersFilterQuery,
+} = bookApi;

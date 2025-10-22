@@ -47,6 +47,7 @@ export default function LibraryDataTable() {
     useGetAuthorsFilterQuery({
       search: debouncedAuthorSearch,
     });
+  const authorIds = selectedAuthors.map((el) => el.id);
 
   // <====== MAIN ====== BOOK DATA ======>
   const { data, isLoading } = useGetBooksQuery({
@@ -54,7 +55,9 @@ export default function LibraryDataTable() {
     limit,
     search: searchQuery, // only when we change searchQuery
     searchType,
-    // add selectedAuthors !
+    filter: {
+      authors: authorIds,
+    },
   });
 
   const books = data?.data || [];
@@ -88,8 +91,8 @@ export default function LibraryDataTable() {
 
   return (
     <div className="w-full">
-      {/* --- Search & Dropdown --- */}
       <div className="flex flex-col items-center justify-between gap-2 py-4 sm:flex-row">
+        {/* --- Search & Type --- */}
         <div className="flex flex-1 items-center gap-2">
           <Input
             type="text"
@@ -137,6 +140,8 @@ export default function LibraryDataTable() {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+
+        {/* --- Dropdown --- */}
         <div className="flex flex-1 items-center justify-end gap-2">
           <FilterDropdown
             label="Authors"

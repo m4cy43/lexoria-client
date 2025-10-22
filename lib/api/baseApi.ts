@@ -11,7 +11,7 @@ const redirectToSignIn = () => {
 
 const baseQuery = fetchBaseQuery({
   // baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001',
-  baseUrl: 'https://a5213ee83556.ngrok-free.app',
+  baseUrl: 'https://ba62c7aa6d13.ngrok-free.app',
   credentials: 'include', // Cookie-based auth
   prepareHeaders: (headers, { getState }) => {
     headers.set('Content-Type', 'application/json');
@@ -61,6 +61,6 @@ const baseQueryWithReauth: BaseQueryFn<
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithReauth,
-  tagTypes: ['Auth', 'User', 'Book', 'Author'],
+  tagTypes: ['Auth', 'User', 'Book', 'Author', 'Publishers', 'Categories'],
   endpoints: () => ({}),
 });
