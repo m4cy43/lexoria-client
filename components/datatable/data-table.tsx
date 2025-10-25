@@ -28,9 +28,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useGetAuthorsFilterQuery, useGetBooksQuery } from '@/lib/api/bookApi';
-import { useDebounce } from '@/lib/hooks/useDebounce';
-import { Entity } from '@/lib/types';
+import {
+  useGetAuthorsFilterQuery,
+  useGetBooksQuery,
+  useGetCategoriesFilterQuery,
+  useGetPublishersFilterQuery,
+} from '@/lib/api/bookApi';
+import { useFilterDropdown } from '@/lib/hooks/useFilterDropdown';
 
 export default function LibraryDataTable() {
   const [searchInput, setSearchInput] = useState('');
@@ -39,31 +43,27 @@ export default function LibraryDataTable() {
   const [page, setPage] = useState(1);
   const limit = 10;
 
-  // <====== FILTER ====== AUTHORS ======>
-  const [selectedAuthors, setSelectedAuthors] = useState<Entity[]>([]);
-  const [searchAuthorInput, setSearchAuthorInput] = useState('');
-  const debouncedAuthorSearch = useDebounce(searchAuthorInput, 400);
-  const { data: authorsData, isLoading: isLoadingAuthors } =
-    useGetAuthorsFilterQuery({
-      search: debouncedAuthorSearch,
-    });
-  const authorIds = selectedAuthors.map((el) => el.id);
+  // <====== FILTER HOOKS ======>
+  const authorsFilter = useFilterDropdown(useGetAuthorsFilterQuery);
+  const categoriesFilter = useFilterDropdown(useGetCategoriesFilterQuery);
+  const publishersFilter = useFilterDropdown(useGetPublishersFilterQuery);
 
-  // <====== MAIN ====== BOOK DATA ======>
+  // <====== MAIN BOOK QUERY ======>
   const { data, isLoading } = useGetBooksQuery({
     page,
     limit,
     search: searchQuery, // only when we change searchQuery
     searchType,
     filter: {
-      authors: authorIds,
+      authors: authorsFilter.ids,
+      categories: categoriesFilter.ids,
+      publishers: publishersFilter.ids,
     },
   });
 
   const books = data?.data || [];
   const meta = data?.meta;
   const recommended = data?.recommended || [];
-  const authors = authorsData?.data || [];
 
   const table = useReactTable({
     data: books,
@@ -85,9 +85,18 @@ export default function LibraryDataTable() {
   // console.log('recs: ', recommended);
   // console.log('searchInput: ', searchInput);
   // console.log('searchQuery: ', searchQuery, 'searchType: ', searchType);
-  console.log('authorsData: ', authorsData);
-  console.log('debouncedAuthorSearch: ', debouncedAuthorSearch);
-  console.log('selectedAuthors', selectedAuthors);
+
+  // console.log('authorsData: ', authorsData);
+  // console.log('debouncedAuthorSearch: ', debouncedAuthorSearch);
+  // console.log('selectedAuthors', selectedAuthors);
+
+  // console.log('categoryData: ', categoriesData);
+  // console.log('debouncedCategorySearch: ', debouncedCategorySearch);
+  // console.log('selectedCategories', selectedCategories);
+
+  // console.log('categoryData: ', categoriesData);
+  // console.log('debouncedCategorySearch: ', debouncedCategorySearch);
+  // console.log('selectedCategories', selectedCategories);
 
   return (
     <div className="w-full">
@@ -141,16 +150,52 @@ export default function LibraryDataTable() {
           </DropdownMenu>
         </div>
 
-        {/* --- Dropdown --- */}
+        {/* --- Dropdowns --- */}
         <div className="flex flex-1 items-center justify-end gap-2">
           <FilterDropdown
             label="Authors"
-            options={authors}
-            selected={selectedAuthors}
-            onChange={setSelectedAuthors}
-            onReset={() => setSelectedAuthors([])}
-            onSearchChange={setSearchAuthorInput}
-            isLoading={isLoadingAuthors}
+            options={authorsFilter.data}
+            selected={authorsFilter.selected}
+            onChange={(values) => {
+              authorsFilter.setSelected(values);
+              setPage(1);
+            }}
+            onReset={() => {
+              authorsFilter.setSelected([]);
+              setPage(1);
+            }}
+            onSearchChange={authorsFilter.setSearchInput}
+            isLoading={authorsFilter.isLoading}
+          />
+          <FilterDropdown
+            label="Categories"
+            options={categoriesFilter.data}
+            selected={categoriesFilter.selected}
+            onChange={(values) => {
+              categoriesFilter.setSelected(values);
+              setPage(1);
+            }}
+            onReset={() => {
+              categoriesFilter.setSelected([]);
+              setPage(1);
+            }}
+            onSearchChange={categoriesFilter.setSearchInput}
+            isLoading={categoriesFilter.isLoading}
+          />
+          <FilterDropdown
+            label="Publishers"
+            options={publishersFilter.data}
+            selected={publishersFilter.selected}
+            onChange={(values) => {
+              publishersFilter.setSelected(values);
+              setPage(1);
+            }}
+            onReset={() => {
+              publishersFilter.setSelected([]);
+              setPage(1);
+            }}
+            onSearchChange={publishersFilter.setSearchInput}
+            isLoading={publishersFilter.isLoading}
           />
         </div>
       </div>

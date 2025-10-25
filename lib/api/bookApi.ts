@@ -19,7 +19,7 @@ export const bookApi = baseApi.injectEndpoints({
         searchType = 'text',
         filter,
       }) => ({
-        url: `books?page=${page}&limit=${limit}&search=${search}&searchType=${searchType}&filter.authors[]=${filter?.authors}`,
+        url: `books?page=${page}&limit=${limit}&search=${search}&searchType=${searchType}&filter.authors[]=${filter?.authors}&filter.categories[]=${filter?.categories}&filter.publishers[]=${filter?.publishers}`,
         method: 'GET',
       }),
       providesTags: ['Book'],
