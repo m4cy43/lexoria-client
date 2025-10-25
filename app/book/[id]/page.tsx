@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { MdMenuBook } from 'react-icons/md';
 
 import BookPreviewCard from '@/components/BookPreviewCard';
+import FavoriteButton from '@/components/FavoriteButton';
 import BookDescription from '@/components/book/BookDescription';
 import BookInfoRow from '@/components/book/BookInfoRow';
 import Spinner from '@/components/ui/Spinner';
@@ -45,7 +46,11 @@ const BookPage = ({ params }: BookPageProps) => {
           )}
         </div>
         <div className="py-3.5 pl-0 lg:py-0 lg:pl-10">
-          <h1 className="mb-2 text-2xl font-bold">{data?.title}</h1>
+          <div className="mb-2 flex w-full flex-row items-center justify-between">
+            <h1 className="text-2xl font-bold">{data?.title}</h1>
+            <FavoriteButton bookId={data?.id} status={data?.isFavorite} />
+          </div>
+
           <p className="mb-3 text-[1.1em]">
             {data?.authors && data.authors.length > 0 && (
               <span>{data.authors.map((el) => el.name).join(', ')}</span>

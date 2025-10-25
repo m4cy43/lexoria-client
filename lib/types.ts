@@ -79,6 +79,8 @@ export interface Book {
 
   // Similar books - only in books/:id
   similarBooks?: Book[];
+
+  isFavorite?: boolean;
 }
 
 export interface RecommendedBook {

@@ -31,6 +31,13 @@ export const bookApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Book'],
     }),
+    addToFavorite: builder.query<{ status: boolean }, BookRequest>({
+      query: ({ id }) => ({
+        url: `books/${id}/favorite`,
+        method: 'POST',
+      }),
+      providesTags: ['Book'],
+    }),
     getAuthorsFilter: builder.query<
       PaginatedResponse<Entity>,
       FilterSearchRequest
@@ -70,4 +77,5 @@ export const {
   useGetAuthorsFilterQuery,
   useGetCategoriesFilterQuery,
   useGetPublishersFilterQuery,
+  useAddToFavoriteQuery,
 } = bookApi;
