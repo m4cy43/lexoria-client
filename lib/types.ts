@@ -76,6 +76,9 @@ export interface Book {
   authors: Entity[];
   categories: Entity[];
   publisher: Entity | NullEntity | null;
+
+  // Similar books - only in books/:id
+  similarBooks?: Book[];
 }
 
 export interface RecommendedBook {
@@ -101,7 +104,7 @@ export interface BookFilters {
   categories?: string[];
   authors?: string[];
   publishers?: string[];
-  publishedDateRange?: [string, string]; // масив з 2 дат у форматі ISO
+  publishedDateRange?: [string, string]; // Array of two(2) Dates in ISO format
 }
 
 export interface Pagination {
