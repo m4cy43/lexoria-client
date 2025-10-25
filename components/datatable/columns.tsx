@@ -23,18 +23,21 @@ export const columns: ColumnDef<Book>[] = [
     id: 'authors',
     header: 'Author',
   },
-
+  {
+    accessorFn: (row) => row.categories.map((c) => c.name).join(', '),
+    id: 'categories',
+    header: 'Genre',
+  },
+  {
+    accessorFn: (row) => row.publisher?.name,
+    id: 'publishers',
+    header: 'Publisher',
+  },
   {
     accessorKey: 'publishedDate',
     header: 'Year',
     cell: ({ row }) => (
       <div>{new Date(row.getValue('publishedDate')).getFullYear()}</div>
     ),
-  },
-
-  {
-    accessorFn: (row) => row.categories.map((c) => c.name).join(', '),
-    id: 'categories',
-    header: 'Genre',
   },
 ];

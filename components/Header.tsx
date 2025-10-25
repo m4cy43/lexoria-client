@@ -3,37 +3,11 @@ import Link from 'next/link';
 
 import LogoutButton from '@/components/ui/LogoutButton';
 
-type HeaderProps = {
-  isProfile?: boolean;
-  isManual?: boolean;
-  isBookPage?: boolean;
-};
-
-const Header: React.FC<HeaderProps> = ({ isProfile, isManual, isBookPage }) => {
-  let links: { href: string; label: string }[] = [];
-
-  if (isManual) {
-    links = [
-      { href: '/', label: 'Books' },
-      { href: '/profile', label: 'Profile' },
-    ];
-  } else if (isProfile) {
-    links = [
-      { href: '/', label: 'Books' },
-      { href: '/manual', label: 'Manual' },
-    ];
-  } else if (isBookPage) {
-    links = [
-      { href: '/', label: 'Books' },
-      { href: '/profile', label: 'Profile' },
-      { href: '/manual', label: 'Manual' },
-    ];
-  } else {
-    links = [
-      { href: '/profile', label: 'Profile' },
-      { href: '/manual', label: 'Manual' },
-    ];
-  }
+export default function Header() {
+  const links = [
+    { href: '/', label: 'Books' },
+    { href: '/profile', label: 'Profile' },
+  ];
 
   return (
     <header className="flex flex-col items-center justify-between gap-y-3.5 bg-(--p2-gray-900) p-4 text-white shadow-xl sm:flex-row sm:gap-y-0">
@@ -68,6 +42,4 @@ const Header: React.FC<HeaderProps> = ({ isProfile, isManual, isBookPage }) => {
       </div>
     </header>
   );
-};
-
-export default Header;
+}

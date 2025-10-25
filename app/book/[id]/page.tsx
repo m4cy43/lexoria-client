@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { MdMenuBook } from 'react-icons/md';
 
+import BookPreviewCard from '@/components/BookPreviewCard';
 import BookDescription from '@/components/book/BookDescription';
 import BookInfoRow from '@/components/book/BookInfoRow';
 import Spinner from '@/components/ui/Spinner';
@@ -67,6 +68,18 @@ const BookPage = ({ params }: BookPageProps) => {
           <BookDescription description={data?.description} />
         </div>
       </div>
+
+      {/* Recommendations */}
+      {data?.similarBooks && data?.similarBooks.length && (
+        <div className="mt-10 flex flex-col items-center justify-center">
+          <h3 className="mb-5 text-xl font-semibold">📚 Recommendations</h3>
+          <div className="grid w-full max-w-6xl grid-cols-2 justify-items-center gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 md:gap-5 lg:grid-cols-5 lg:gap-3">
+            {data.similarBooks.map((book) => (
+              <BookPreviewCard key={book.id} book={book} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
