@@ -9,6 +9,7 @@ import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
 import FilterDropdown from '@/components/FilterDropdown';
+import PaginationBar from '@/components/PaginationBar';
 import RagCard from '@/components/RagCard';
 import { columns } from '@/components/datatable/columns';
 import Spinner from '@/components/ui/Spinner';
@@ -37,7 +38,7 @@ import {
 import { useFilterDropdown } from '@/lib/hooks/useFilterDropdown';
 
 export default function LibraryDataTable() {
-  const [searchInput, setSearchInput] = useState('');
+  const [searchInput, setSearchInput] = useState(''); // warning: updates only after click on button (searchQuery)
   const [searchQuery, setSearchQuery] = useState('');
   const [searchType, setSearchType] = useState('text');
   const [page, setPage] = useState(1);
@@ -79,24 +80,6 @@ export default function LibraryDataTable() {
   });
 
   if (isLoading) return <Spinner />;
-
-  // console.log('books: ', books);
-  // console.log('meta: ', meta);
-  // console.log('recs: ', recommended);
-  // console.log('searchInput: ', searchInput);
-  // console.log('searchQuery: ', searchQuery, 'searchType: ', searchType);
-
-  // console.log('authorsData: ', authorsData);
-  // console.log('debouncedAuthorSearch: ', debouncedAuthorSearch);
-  // console.log('selectedAuthors', selectedAuthors);
-
-  // console.log('categoryData: ', categoriesData);
-  // console.log('debouncedCategorySearch: ', debouncedCategorySearch);
-  // console.log('selectedCategories', selectedCategories);
-
-  // console.log('categoryData: ', categoriesData);
-  // console.log('debouncedCategorySearch: ', debouncedCategorySearch);
-  // console.log('selectedCategories', selectedCategories);
 
   return (
     <div className="w-full">
@@ -257,39 +240,11 @@ export default function LibraryDataTable() {
           </div>
 
           {/* --- Pagination --- */}
-          <div className="flex items-center justify-end space-x-2 py-4">
-            <div className="text-muted-foreground flex-1 text-sm">
-              {meta ? (
-                <span className="font-medium">
-                  Showing {(meta.currentPage - 1) * meta.itemsPerPage + 1} –{' '}
-                  {(meta.currentPage - 1) * meta.itemsPerPage + books.length} of{' '}
-                  {meta.totalItems} results
-                </span>
-              ) : (
-                'No data'
-              )}
-            </div>
-            <div className="space-x-2">
-              <Button
-                variant="outline"
-                className="cursor-pointer"
-                size="sm"
-                onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-                disabled={!meta?.hasPrevPage}
-              >
-                Prev
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="cursor-pointer"
-                onClick={() => setPage((prev) => prev + 1)}
-                disabled={!meta?.hasNextPage}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
+          <PaginationBar
+            meta={meta}
+            booksLength={books.length}
+            setPage={setPage}
+          />
         </>
       )}
     </div>
