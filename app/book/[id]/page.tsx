@@ -48,7 +48,7 @@ const BookPage = ({ params }: BookPageProps) => {
         <div className="py-3.5 pl-0 lg:py-0 lg:pl-10">
           <div className="mb-2 flex w-full flex-row items-center justify-between">
             <h1 className="text-2xl font-bold">{data?.title}</h1>
-            <FavoriteButton bookId={data?.id} status={data?.isFavorite} />
+            <FavoriteButton bookId={data?.id} isFavorite={data?.isFavorite} />
           </div>
 
           <p className="mb-3 text-[1.1em]">

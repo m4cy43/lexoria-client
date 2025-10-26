@@ -131,3 +131,24 @@ export interface BookQuery extends BaseQuery {
 export interface FilterSearchRequest {
   search: string;
 }
+
+export interface UserActivity {
+  searchLogs: SearchLog[];
+  lastSeen: Favorite[];
+  favorites: Favorite[];
+}
+
+export interface SearchLog {
+  id: string;
+  searchType: 'text' | 'vector' | 'fuzzy' | 'hybrid' | 'rag';
+  queryText: string;
+  resultsCount: number;
+  executionTimeMs: number;
+  createdAt: string;
+}
+
+export interface Favorite {
+  id: string;
+  createdAt: string;
+  book: Book;
+}

@@ -3,6 +3,7 @@ import type {
   LoginResponse,
   RegisterRequest,
   RegisterResponse,
+  UserActivity,
 } from '@/lib/types';
 
 import { baseApi } from './baseApi';
@@ -49,6 +50,13 @@ export const authApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Auth'],
     }),
+    getUserActivity: builder.query<UserActivity, void>({
+      query: () => ({
+        url: 'user/logs',
+        method: 'GET',
+      }),
+      providesTags: ['User'],
+    }),
   }),
 });
 
@@ -57,4 +65,5 @@ export const {
   useRegisterMutation,
   useGetCurrentUserQuery,
   useLogoutMutation,
+  useGetUserActivityQuery,
 } = authApi;

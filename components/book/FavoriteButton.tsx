@@ -7,28 +7,25 @@ import { useAddToFavoriteMutation } from '@/lib/api/bookApi';
 
 interface FavoriteButtonProps {
   bookId?: string;
-  status?: boolean;
+  isFavorite?: boolean;
 }
 
 export default function FavoriteButton({
   bookId,
-  status = false,
+  isFavorite = false,
 }: FavoriteButtonProps) {
-  const [favorited, setFavorited] = useState(status);
+  const [favorited, setFavorited] = useState(isFavorite);
   const [addToFavorite, { isLoading }] = useAddToFavoriteMutation();
 
   const handleClick = async () => {
+    if (!bookId || isLoading) return;
+
     try {
-      // Optimistic update — одразу перемикаємо
+      await addToFavorite({ id: bookId }).unwrap();
+
+      // Optimistic update
       setFavorited((prev) => !prev);
-
-      const response = await addToFavorite({ id: bookId! }).unwrap();
-
-      // якщо бекенд повертає { status: true/false }, оновлюємо
-      setFavorited(response.status);
     } catch (error) {
-      // Якщо помилка — відкотимо зміну
-      setFavorited(status);
       console.error('Failed to update favorite:', error);
     }
   };
