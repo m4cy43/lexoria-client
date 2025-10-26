@@ -31,12 +31,19 @@ export const bookApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Book'],
     }),
-    addToFavorite: builder.query<{ status: boolean }, BookRequest>({
+    // addToFavorite: builder.query<{ status: boolean }, BookRequest>({
+    //   query: ({ id }) => ({
+    //     url: `books/${id}/favorite`,
+    //     method: 'POST',
+    //   }),
+    //   providesTags: ['Book'],
+    // }),
+    addToFavorite: builder.mutation<{ status: boolean }, { id: string }>({
       query: ({ id }) => ({
         url: `books/${id}/favorite`,
         method: 'POST',
       }),
-      providesTags: ['Book'],
+      invalidatesTags: ['Book'],
     }),
     getAuthorsFilter: builder.query<
       PaginatedResponse<Entity>,
@@ -77,5 +84,5 @@ export const {
   useGetAuthorsFilterQuery,
   useGetCategoriesFilterQuery,
   useGetPublishersFilterQuery,
-  useAddToFavoriteQuery,
+  useAddToFavoriteMutation,
 } = bookApi;

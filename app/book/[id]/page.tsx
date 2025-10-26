@@ -3,10 +3,10 @@
 import Image from 'next/image';
 import { MdMenuBook } from 'react-icons/md';
 
-import BookPreviewCard from '@/components/BookPreviewCard';
-import FavoriteButton from '@/components/FavoriteButton';
 import BookDescription from '@/components/book/BookDescription';
 import BookInfoRow from '@/components/book/BookInfoRow';
+import BookPreviewCard from '@/components/book/BookPreviewCard';
+import FavoriteButton from '@/components/book/FavoriteButton';
 import Spinner from '@/components/ui/Spinner';
 import { Badge } from '@/components/ui/badge';
 import { useGetBookQuery } from '@/lib/api/bookApi';

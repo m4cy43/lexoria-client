@@ -11,7 +11,7 @@ const redirectToSignIn = () => {
 
 const baseQuery = fetchBaseQuery({
   // baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001',
-  baseUrl: 'https://9092acde522c.ngrok-free.app',
+  baseUrl: 'https://42bb201ce0ff.ngrok-free.app',
   credentials: 'include', // Cookie-based auth
   prepareHeaders: (headers, { getState }) => {
     headers.set('Content-Type', 'application/json');

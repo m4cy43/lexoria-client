@@ -11,5 +11,5 @@ export default function ProfileLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <SiteLayout headerProps={{ isProfile: true }}>{children}</SiteLayout>;
+  return <SiteLayout>{children}</SiteLayout>;
 }

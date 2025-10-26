@@ -11,5 +11,5 @@ export default function BookLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <SiteLayout headerProps={{ isBookPage: true }}>{children}</SiteLayout>;
+  return <SiteLayout>{children}</SiteLayout>;
 }
