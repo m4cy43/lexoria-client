@@ -184,11 +184,17 @@ export default function LibraryDataTable() {
       </div>
 
       {searchType === 'rag' ? (
-        <div className="flex flex-col items-center gap-4">
-          {recommended.map((b) => (
-            <RagCard key={b.id} book={b} />
-          ))}
-        </div>
+        isLoading ? (
+          <div className="flex justify-center py-8">
+            <Spinner />
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-4">
+            {recommended.map((b) => (
+              <RagCard key={b.id} book={b} />
+            ))}
+          </div>
+        )
       ) : (
         <>
           {/* --- Table --- */}

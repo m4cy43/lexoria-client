@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { RxAvatar } from 'react-icons/rx';
 
 import SearchHistoryTable from '@/components/SearchHistoryTable';
@@ -13,7 +12,10 @@ import {
 
 const Profile = () => {
   const { data, isLoading, isError } = useGetCurrentUserQuery();
-  const { data: dataLogs } = useGetUserActivityQuery();
+  // const { data: dataLogs } = useGetUserActivityQuery();
+  const { data: dataLogs, refetch } = useGetUserActivityQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
 
   if (isLoading) return <Spinner />;
 
