@@ -140,7 +140,7 @@ export interface UserActivity {
 
 export interface SearchLog {
   id: string;
-  searchType: 'text' | 'vector' | 'fuzzy' | 'hybrid' | 'rag';
+  searchType: 'text' | 'vector' | 'fuzzy' | 'hybrid' | 'hybrid-fast' | 'rag';
   queryText: string;
   resultsCount: number;
   executionTimeMs: number;

@@ -117,18 +117,20 @@ export default function LibraryDataTable() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {['text', 'vector', 'fuzzy', 'hybrid', 'rag'].map((type) => (
-                <DropdownMenuItem
-                  key={type}
-                  onClick={() => setSearchType(type)}
-                  className={
-                    searchType === type ? 'bg-gray-100 font-semibold' : ''
-                  }
-                >
-                  {type.charAt(0).toUpperCase() + type.slice(1)}
-                  {searchType === type && <span className="ml-2">✔</span>}
-                </DropdownMenuItem>
-              ))}
+              {['text', 'vector', 'fuzzy', 'hybrid', 'hybrid-fast', 'rag'].map(
+                (type) => (
+                  <DropdownMenuItem
+                    key={type}
+                    onClick={() => setSearchType(type)}
+                    className={
+                      searchType === type ? 'bg-gray-100 font-semibold' : ''
+                    }
+                  >
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                    {searchType === type && <span className="ml-2">✔</span>}
+                  </DropdownMenuItem>
+                ),
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
